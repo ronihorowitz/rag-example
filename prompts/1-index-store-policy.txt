@@ -1,10 +1,10 @@
 Write the first of two Google Colab notebooks for students that together build a RAG chatbot. This one indexes a PDF in a Supabase vector store (Postgres with pgvector): download, load, split, embed, save, test a search. The second notebook (2-rag-chatbot.ipynb) only reads from the table this one fills.
 - The document is the store policy of Brightloop Electronics, an invented electronics store: data/brightloop-store-policy.pdf in the GitHub repo ronihorowitz/rag-example.
 - Install langchain-openai, langchain-community, langchain-text-splitters, supabase, "psycopg[binary]" and pypdf.
-- Read four Colab secrets with google.colab.userdata: OPENAI_API_KEY (set it in os.environ), SUPABASE_URL, SUPABASE_KEY (the sb_secret_... key, or the legacy service_role key) and SUPABASE_DB_URL. Never print the key or the DB URL; the DB URL contains the database password.
-- SUPABASE_DB_URL is the Session pooler connection string from the dashboard's Connect panel (aws-<region>.pooler.supabase.com:5432). Explain why: the direct db.<ref>.supabase.co address is IPv6-only, and Colab has no IPv6.
+- Read four Colab secrets with google.colab.userdata: OPENAI_API_KEY (set it in os.environ), SUPABASE_URL, SUPABASE_KEY (the sb_secret_... key, or the legacy service_role key) and SUPABASE_DB_URI. Never print the key or the DB URI; the DB URI contains the database password.
+- SUPABASE_DB_URI is the Session pooler connection string from the dashboard's Connect panel (aws-<region>.pooler.supabase.com:5432). Explain why: the direct db.<ref>.supabase.co address is IPv6-only, and Colab has no IPv6.
 - The Supabase project is shared by all course examples, so everything goes in a schema of its own, rag_example, never in public. Explain what a schema is (a namespace, like a folder) and that drop schema rag_example cascade removes the whole example.
-- Create the schema, table and search function from Colab, not in the Supabase SQL editor: the Supabase client uses the REST API, which cannot create tables or functions, so connect with psycopg.connect(SUPABASE_DB_URL, autocommit=True) and run the SQL from a code cell. Every statement must be safe to re-run:
+- Create the schema, table and search function from Colab, not in the Supabase SQL editor: the Supabase client uses the REST API, which cannot create tables or functions, so connect with psycopg.connect(SUPABASE_DB_URI, autocommit=True) and run the SQL from a code cell. Every statement must be safe to re-run:
   - create schema if not exists rag_example
   - create extension if not exists vector with schema extensions
   - create table if not exists rag_example.policy_chunks (id uuid primary key default gen_random_uuid(), content text, metadata jsonb, embedding vector(1536))

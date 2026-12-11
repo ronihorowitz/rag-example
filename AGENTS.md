@@ -17,10 +17,10 @@ This repository contains a RAG (retrieval-augmented generation) example for an a
   - The schema must be added by hand to the project's exposed schemas (Project Settings > Data API). Notebook 1 explains this and checks it.
 - The setup SQL runs from notebook 1 over a direct Postgres connection (`psycopg` and the session pooler string, because Colab has no IPv6), never from the Supabase SQL editor. Keep every statement safe to re-run.
 - Read secrets from Colab secrets:
-  - notebook 1 needs `OPENAI_API_KEY`, `SUPABASE_URL`, `SUPABASE_KEY` and `SUPABASE_DB_URL`;
+  - notebook 1 needs `OPENAI_API_KEY`, `SUPABASE_URL`, `SUPABASE_KEY` and `SUPABASE_DB_URI`;
   - notebook 2 needs the first three only.
 
-  Never print or commit keys or the DB URL (it contains the database password). The repository is public.
+  Never print or commit keys or the DB URI (it contains the database password). The repository is public.
 - The store, its domain (`brightloop.example`), its address and its phone numbers are invented. Keep them that way: never use a real company's name or details.
 - The policy's source is `data/brightloop-store-policy.html`, printed to `data/brightloop-store-policy.pdf` with headless Chrome (`--print-to-pdf --no-pdf-header-footer`). When you edit the policy, edit the HTML, regenerate the PDF, and check that the chatbot's example questions are still answered by it.
 - Show what happens at each step: the pages and chunks with their metadata, a sample embedding, the row count in Supabase, the retrieved chunks with their pages and scores, and each search as a collapsible note in the chat.

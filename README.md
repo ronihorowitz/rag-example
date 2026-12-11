@@ -51,9 +51,9 @@ The pipeline is split into two notebooks, as in real systems: index once, answer
    | `OPENAI_API_KEY` | Your OpenAI account | Both notebooks |
    | `SUPABASE_URL` | Dashboard → **Connect**, `https://<project-ref>.supabase.co` | Both notebooks |
    | `SUPABASE_KEY` | **Project Settings → API Keys**, the secret key | Both notebooks |
-   | `SUPABASE_DB_URL` | Dashboard → **Connect** → **Session pooler** string, with your password filled in | Notebook 1 |
+   | `SUPABASE_DB_URI` | Dashboard → **Connect** → **Session pooler** string, with your password filled in | Notebook 1 |
 
-   Use the session pooler string, not the direct connection: the direct address is IPv6-only and Colab has no IPv6. The secret key and the DB URL give full access to your database. Never print or share them.
+   Use the session pooler string, not the direct connection: the direct address is IPv6-only and Colab has no IPv6. The secret key and the DB URI give full access to your database. Never print or share them.
 3. Run notebook 1. After its first step creates the `rag_example` schema, add `rag_example` under **Project Settings → Data API → Exposed schemas**, keeping the schemas already there, and save. SQL can't change that setting, and the REST API only serves the schemas listed there.
 4. Finish notebook 1, then run notebook 2 as often as you like.
 
