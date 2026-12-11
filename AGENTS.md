@@ -8,6 +8,10 @@ This repository contains a RAG (retrieval-augmented generation) example for an a
   - `2-rag-chatbot.ipynb` connects to the same table and runs the chatbot.
 - Always generate the code as Google Colab-compatible Jupyter notebooks (`.ipynb`), with all code inline and outputs cleared. Include any setup and dependency installation needed to run them in Colab. Do not add Python helper files or scripts.
 - The two notebooks must agree on the embedding model (`text-embedding-3-small`), its dimension (1536), the schema (`rag_example`), the table (`policy_chunks`) and the search function (`match_policy_chunks`). Change them together.
+- The policy's definitions (Section 1.2) go in the chatbot's system prompt, because other sections rely on them without repeating them.
+  - Notebook 1 takes them from the PDF itself, never from a hand-written copy, and saves them as the `definitions` row of `rag_example.policy_sections`.
+  - Notebook 2 loads that row into the system prompt.
+  - Keep only short, always-relevant text there; everything else is retrieved.
 - The Supabase project is shared by all course examples, so everything this example creates lives in its own schema, `rag_example`, never in `public`.
   - Both notebooks create the Supabase client with `ClientOptions(schema="rag_example")`.
   - The schema must be added by hand to the project's exposed schemas (Project Settings > Data API). Notebook 1 explains this and checks it.

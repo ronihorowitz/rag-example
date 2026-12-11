@@ -16,25 +16,30 @@ The pipeline is split into two notebooks, as in real systems: index once, answer
    - Enables pgvector.
    - Creates the `rag_example.policy_chunks` table (`content`, `metadata`, `embedding vector(1536)`) and its HNSW index.
    - Turns on Row Level Security.
+   - Creates a small `rag_example.policy_sections` table (`name`, `content`, no embedding) for sections the chatbot always needs.
    - Creates the search function `rag_example.match_policy_chunks`.
    - Grants the secret key's role (`service_role`) access to the schema.
 
    A check then confirms that the REST API can reach the schema: it must be added once, by hand, to the project's **Exposed schemas**.
 2. **Download** the PDF from this repository.
-3. **Load** it with `PyPDFLoader`: one `Document` per page, with page metadata.
-4. **Split** it with `RecursiveCharacterTextSplitter` (1000 characters, 150 overlap).
-5. **Embed** with OpenAI's `text-embedding-3-small` (1536 numbers per chunk).
-6. **Save** the chunks to Supabase with LangChain's `SupabaseVectorStore`.
-7. **Test a search:** the closest chunks for two questions, with their pages and similarity scores.
+3. **Load and clean** it with `PyPDFLoader`: one `Document` per page, with page metadata. It also strips the running footer that text extraction puts at the start of every page.
+4. **Pull out the definitions** (Section 1.2) for the chatbot's system prompt.
+5. **Split** it with `RecursiveCharacterTextSplitter` (1000 characters, 150 overlap).
+6. **Embed** with OpenAI's `text-embedding-3-small` (1536 numbers per chunk).
+7. **Save** the chunks to Supabase with LangChain's `SupabaseVectorStore`, and the definitions as a row in `policy_sections`.
+8. **Test a search:** the closest chunks for two questions, with their pages and similarity scores.
 
 ## What's in notebook 2 (answering)
 
 1. **Connect** to the existing index, using the same embedding model.
-2. **The retrieval tool:** `search_store_policy` returns the top 4 chunks, each labelled with its page.
-3. **The graph:** a `chatbot` node, a `ToolNode`, `tools_condition` and an in-memory checkpointer. The system message tells the model to answer only from the retrieved passages and cite pages.
-4. **Draw the graph** as a Mermaid diagram.
-5. **Try it without the interface:** a question that needs more than one rule ("I opened my drone 10 days ago, can I still return it and is there a fee?").
-6. **Web chat:** Gradio, with each search shown as a collapsible note listing the query and the pages found.
+2. **The definitions, always in the prompt:** loads Section 1.2 from `policy_sections`.
+   - Other sections use the defined terms without explaining them. For example, the restocking fee applies to opened "large items", and only the definitions say that means TVs of 55 inches or more.
+   - Retrieval would often miss the definitions, so they go in the system prompt instead.
+3. **The retrieval tool:** `search_store_policy` returns the top 4 chunks, each labelled with its page.
+4. **The graph:** a `chatbot` node, a `ToolNode`, `tools_condition` and an in-memory checkpointer. The system message tells the model to answer only from the retrieved passages and cite pages, and carries the definitions.
+5. **Draw the graph** as a Mermaid diagram.
+6. **Try it without the interface:** a question that needs more than one rule ("I opened my drone 10 days ago, can I still return it and is there a fee?").
+7. **Web chat:** Gradio, with each search shown as a collapsible note listing the query and the pages found. The examples include "I opened a 50-inch TV. Is there a restocking fee if I return it?", which needs the definitions.
 
 ## Running it
 
