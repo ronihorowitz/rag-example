@@ -35,11 +35,14 @@ The pipeline is split into two notebooks, as in real systems: index once, answer
 2. **The definitions, always in the prompt:** loads Section 1.2 from `policy_sections`.
    - Other sections use the defined terms without explaining them. For example, the restocking fee applies to opened "large items", and only the definitions say that means TVs of 55 inches or more.
    - Retrieval would often miss the definitions, so they go in the system prompt instead.
-3. **The retrieval tool:** `search_store_policy` returns the top 4 chunks, each labelled with its page.
+3. **The retrieval tool:** `search_store_policy` searches through `vector_store.as_retriever()` and returns the top 4 chunks, each labelled with its page.
 4. **The graph:** a `chatbot` node, a `ToolNode`, `tools_condition` and an in-memory checkpointer. The system message tells the model to answer only from the retrieved passages and cite pages, and carries the definitions.
 5. **Draw the graph** as a Mermaid diagram.
 6. **Try it without the interface:** a question that needs more than one rule ("I opened my drone 10 days ago, can I still return it and is there a fee?").
-7. **Web chat:** Gradio, with each search shown as a collapsible note listing the query and the pages found. The examples include "I opened a 50-inch TV. Is there a restocking fee if I return it?", which needs the definitions.
+7. **Look at the trace** in LangSmith: what the model received (the system prompt with the definitions), the search query it wrote, and the retriever step listing the chunks returned and their pages. It also explains how to tell a retrieval problem from a generation problem.
+8. **Web chat:** Gradio, with each search shown as a collapsible note listing the query and the pages found. The examples include "I opened a 50-inch TV. Is there a restocking fee if I return it?", which needs the definitions. Each chat session appears in LangSmith's **Threads** tab.
+
+Notebook 2 is traced with **LangSmith** (project `rag-example`), set up the same way as in the course's observability notebook: environment variables only, no change to the chatbot's code.
 
 ## Running it
 
@@ -52,6 +55,7 @@ The pipeline is split into two notebooks, as in real systems: index once, answer
    | `SUPABASE_URL` | Dashboard → **Connect**, `https://<project-ref>.supabase.co` | Both notebooks |
    | `SUPABASE_KEY` | **Project Settings → API Keys**, the secret key | Both notebooks |
    | `SUPABASE_DB_URI` | Dashboard → **Connect** → **Session pooler** string, with your password filled in | Notebook 1 |
+   | `LANGSMITH_API_KEY` | [smith.langchain.com](https://smith.langchain.com) → **Settings → API Keys** (free) | Notebook 2 |
 
    Use the session pooler string, not the direct connection: the direct address is IPv6-only and Colab has no IPv6. The secret key and the DB URI give full access to your database. Never print or share them.
 3. Run notebook 1. After its first step creates the `rag_example` schema, add `rag_example` under **Project Settings → Data API → Exposed schemas**, keeping the schemas already there, and click **Save** (at the bottom of that settings box; scroll down if you don't see it). SQL can't change that setting, and the REST API only serves the schemas listed there.

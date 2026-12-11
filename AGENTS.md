@@ -18,12 +18,17 @@ This repository contains a RAG (retrieval-augmented generation) example for an a
 - The setup SQL runs from notebook 1 over a direct Postgres connection (`psycopg` and the session pooler string, because Colab has no IPv6), never from the Supabase SQL editor. Keep every statement safe to re-run.
 - Read secrets from Colab secrets:
   - notebook 1 needs `OPENAI_API_KEY`, `SUPABASE_URL`, `SUPABASE_KEY` and `SUPABASE_DB_URI`;
-  - notebook 2 needs the first three only.
+  - notebook 2 needs `OPENAI_API_KEY`, `SUPABASE_URL`, `SUPABASE_KEY` and `LANGSMITH_API_KEY`.
 
   Never print or commit keys or the DB URI (it contains the database password). The repository is public.
 - The store, its domain (`brightloop.example`), its address and its phone numbers are invented. Keep them that way: never use a real company's name or details.
 - The policy's source is `data/brightloop-store-policy.html`, printed to `data/brightloop-store-policy.pdf` with headless Chrome (`--print-to-pdf --no-pdf-header-footer`). When you edit the policy, edit the HTML, regenerate the PDF, and check that the chatbot's example questions are still answered by it.
 - Show what happens at each step: the pages and chunks with their metadata, a sample embedding, the row count in Supabase, the retrieved chunks with their pages and scores, and each search as a collapsible note in the chat.
+- Notebook 2 is traced with LangSmith, as in the course's observability repo:
+  - Set `LANGSMITH_TRACING=true` and `LANGSMITH_PROJECT=rag-example` as environment variables, with no change to the chatbot's code.
+  - The tool searches through `vector_store.as_retriever()`, so the retrieved chunks appear as their own step in the trace.
+  - After a run, explain in markdown what to look for in the LangSmith UI.
+  - Tracing basics only: no `@traceable`, feedback, datasets or evaluation unless asked.
 - Keep the structure of the course's Gradio chatbot: an explicit `StateGraph`, an in-memory checkpointer, `gr.ChatInterface`, and `request.session_hash` as the `thread_id`.
 - Draw the graph right after building it, as a Mermaid diagram: `display(Image(graph.get_graph().draw_mermaid_png()))`, with a short markdown cell before it. It is rendered by mermaid.ink, so it needs internet access.
 - Launch Gradio with `demo.launch(share=False)`. In Colab, Gradio's default public share link (gradio.live) can make the launch cell hang forever without showing the app; `share=False` shows it through Colab's own connection.
