@@ -41,7 +41,7 @@ The pipeline is split into two notebooks, as in real systems: index once, answer
    |---|---|---|
    | `OPENAI_API_KEY` | Your OpenAI account | Both notebooks |
    | `SUPABASE_URL` | Dashboard → **Connect**, `https://<project-ref>.supabase.co` | Both notebooks |
-   | `SUPABASE_SERVICE_ROLE_KEY` | **Project Settings → API Keys**, the secret key | Both notebooks |
+   | `SUPABASE_KEY` | **Project Settings → API Keys**, the secret key | Both notebooks |
    | `SUPABASE_DB_URL` | Dashboard → **Connect** → **Session pooler** string, with your password filled in | Notebook 1 |
 
    Use the session pooler string, not the direct connection: the direct address is IPv6-only and Colab has no IPv6. The secret key and the DB URL give full access to your database. Never print or share them.
