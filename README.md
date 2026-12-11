@@ -54,7 +54,7 @@ The pipeline is split into two notebooks, as in real systems: index once, answer
    | `SUPABASE_DB_URI` | Dashboard → **Connect** → **Session pooler** string, with your password filled in | Notebook 1 |
 
    Use the session pooler string, not the direct connection: the direct address is IPv6-only and Colab has no IPv6. The secret key and the DB URI give full access to your database. Never print or share them.
-3. Run notebook 1. After its first step creates the `rag_example` schema, add `rag_example` under **Project Settings → Data API → Exposed schemas**, keeping the schemas already there, and save. SQL can't change that setting, and the REST API only serves the schemas listed there.
+3. Run notebook 1. After its first step creates the `rag_example` schema, add `rag_example` under **Project Settings → Data API → Exposed schemas**, keeping the schemas already there, and click **Save** (at the bottom of that settings box; scroll down if you don't see it). SQL can't change that setting, and the REST API only serves the schemas listed there.
 4. Finish notebook 1, then run notebook 2 as often as you like.
 
 Everything lives in the `rag_example` schema. To remove the example from the project, run `drop schema rag_example cascade` and take `rag_example` out of the exposed schemas.
