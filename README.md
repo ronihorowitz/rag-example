@@ -12,10 +12,14 @@ The pipeline is split into two notebooks, as in real systems: index once, answer
 ## What's in notebook 1 (indexing)
 
 1. **Create the vector table:** runs SQL from Colab with `psycopg`.
+   - Creates a schema of its own, `rag_example`, so the example can share a Supabase project with other course examples.
    - Enables pgvector.
-   - Creates the `policy_chunks` table (`content`, `metadata`, `embedding vector(1536)`) and its HNSW index.
+   - Creates the `rag_example.policy_chunks` table (`content`, `metadata`, `embedding vector(1536)`) and its HNSW index.
    - Turns on Row Level Security.
-   - Creates the search function `match_policy_chunks`.
+   - Creates the search function `rag_example.match_policy_chunks`.
+   - Grants the secret key's role (`service_role`) access to the schema.
+
+   A check then confirms that the REST API can reach the schema: it must be added once, by hand, to the project's **Exposed schemas**.
 2. **Download** the PDF from this repository.
 3. **Load** it with `PyPDFLoader`: one `Document` per page, with page metadata.
 4. **Split** it with `RecursiveCharacterTextSplitter` (1000 characters, 150 overlap).
@@ -34,7 +38,7 @@ The pipeline is split into two notebooks, as in real systems: index once, answer
 
 ## Running it
 
-1. Create a free project at [supabase.com](https://supabase.com) and note the database password.
+1. Use an existing Supabase project (all course examples can share one) or create a free one at [supabase.com](https://supabase.com). You need its database password.
 2. Add these Colab secrets (key icon in the left sidebar) and enable notebook access for each:
 
    | Secret | Where to find it | Used by |
@@ -45,7 +49,10 @@ The pipeline is split into two notebooks, as in real systems: index once, answer
    | `SUPABASE_DB_URL` | Dashboard → **Connect** → **Session pooler** string, with your password filled in | Notebook 1 |
 
    Use the session pooler string, not the direct connection: the direct address is IPv6-only and Colab has no IPv6. The secret key and the DB URL give full access to your database. Never print or share them.
-3. Run notebook 1 once, then notebook 2.
+3. Run notebook 1. After its first step creates the `rag_example` schema, add `rag_example` under **Project Settings → Data API → Exposed schemas**, keeping the schemas already there, and save. SQL can't change that setting, and the REST API only serves the schemas listed there.
+4. Finish notebook 1, then run notebook 2 as often as you like.
+
+Everything lives in the `rag_example` schema. To remove the example from the project, run `drop schema rag_example cascade` and take `rag_example` out of the exposed schemas.
 
 To open a notebook from GitHub in Colab, use the badges above, or **File → Open notebook → GitHub**, enter `ronihorowitz/rag-example`, and choose the notebook.
 
